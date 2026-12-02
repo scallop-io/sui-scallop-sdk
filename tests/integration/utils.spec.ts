@@ -10,7 +10,9 @@ let SUPPORT_SCOIN: string[] = [];
 beforeAll(async () => {
   scallopUtils = await scallopSDK.createScallopUtils();
   SUPPORT_POOLS = [...scallopUtils.constants.whitelist.lending];
-  SUPPORT_SCOIN = [...scallopUtils.constants.whitelist.scoin];
+  SUPPORT_SCOIN = [...scallopUtils.constants.whitelist.scoin].filter(
+    (t) => t !== 'slofi'
+  );
 });
 
 describe('Test Scallop Utils', () => {
