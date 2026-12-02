@@ -2,18 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## Unreleased
+## [6.0.0](https://github.com/scallop-io/sui-scallop-sdk/compare/v5.4.4...v6.0.0) (2026-12-02)
 
 ### Changed
 
-- **Breaking:** peer dependencies are now `@mysten/sui >=3.0.1` and `@scallop-io/sui-kit >=3.0.1`
-- **Breaking:** `ScallopTxBlock.txBlock` is removed. In sui-kit v3 the tx block is itself a `Transaction`, so use it directly (`tx.splitCoins(...)`, `signAndSendTxn(tx)`)
-- `ScallopClient` methods called with `sign: false` now return the tx block itself, which is a `Transaction`
+- **Breaking:** peer dependencies are now `@mysten/sui >=3.0.1` and `@scallop-io/sui-kit >=3.0.1` ([7a61d2d](https://github.com/scallop-io/sui-scallop-sdk/commit/7a61d2d7ac39e2f44799cc594fd035c55949e9a3))
+- **Breaking:** `ScallopTxBlock.txBlock` is removed. In sui-kit v3 the tx block is itself a `Transaction`, so use it directly (`tx.splitCoins(...)`, `signAndSendTxn(tx)`) ([e811c3b](https://github.com/scallop-io/sui-scallop-sdk/commit/e811c3b0193a26645464c5b75f66a4c33b7fcdf6))
+- `ScallopClient` methods called with `sign: false` now return the tx block itself, which is a `Transaction` ([e811c3b](https://github.com/scallop-io/sui-scallop-sdk/commit/e811c3b0193a26645464c5b75f66a4c33b7fcdf6))
+- The default fullnode URL comes from sui-kit's `getFullnodeUrl`, since `@mysten/sui` 3 removed `@mysten/sui/jsonRpc` ([fbc709c](https://github.com/scallop-io/sui-scallop-sdk/commit/fbc709c01ccfc828a4c8642014a349c92b386e54))
 
 ### Fixed
 
-- Tx block methods no longer throw `Receiver must be an instance of class Transaction` when called through the builder's Proxy layers
-- Chained module builders reuse the given tx block instead of copying it, so all commands land in one transaction
+- Tx block methods no longer throw `Receiver must be an instance of class Transaction` when called through the builder's Proxy layers ([e811c3b](https://github.com/scallop-io/sui-scallop-sdk/commit/e811c3b0193a26645464c5b75f66a4c33b7fcdf6))
+- Chained module builders reuse the given tx block instead of copying it, so all commands land in one transaction ([e811c3b](https://github.com/scallop-io/sui-scallop-sdk/commit/e811c3b0193a26645464c5b75f66a4c33b7fcdf6))
 
 ## [5.4.4](https://github.com/scallop-io/sui-scallop-sdk/compare/v5.4.3...v5.4.4) (2026-12-02)
 
