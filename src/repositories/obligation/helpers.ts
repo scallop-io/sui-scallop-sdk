@@ -71,6 +71,26 @@ const queryObligationKeys = async (
   return objects;
 };
 
+/**
+ * Per-parameter mutability of a Move function, read from its on-chain
+ * signature (`&mut T` => true). Shared-object args must be declared with the
+ * mutability the function expects, or the call aborts with
+ * `InvalidObjectByMutRef`.
+ */
+const getParamMutability = async (
+  ctx: Pick<ObligationDataContext, 'grpc' | 'fetchWithCache'>,
+  queryTarget: string
+): Promise<boolean[]> => {
+  const { grpc, fetchWithCache } = ctx;
+  const [packageId, moduleName, name] = queryTarget.split('::');
+  const options = { packageId, moduleName, name };
+  const { function: fn } = await fetchWithCache({
+    queryKey: queryKeys.rpc.getMoveFunction({ ...options, node: grpc.url }),
+    queryFn: () => grpc.client.getMoveFunction(options),
+  });
+  return fn.parameters.map((param) => param.reference === 'mutable');
+};
+
 export const queryObligationData = async (
   ctx: ObligationDataContext,
   obligationId: string
@@ -89,7 +109,7 @@ export const queryObligationData = async (
   // getObject key ⇒ redundant RPC) for zero payload benefit.
   const getFetchOptions = (objectId: string) => ({ objectId });
 
-  const getArg = async (objectId: string) => {
+  const getArg = async (objectId: string, mutable: boolean) => {
     const response = await fetchWithCache({
       queryKey: queryKeys.rpc.getObject({
         ...getFetchOptions(objectId),
@@ -111,16 +131,17 @@ export const queryObligationData = async (
       { grpc, fetchWithCache },
       {
         tx,
-        mutable: false,
+        mutable,
         objectId: response.object,
       }
     );
   };
 
+  const mutability = await getParamMutability(ctx, queryTarget);
   const args = await Promise.all([
-    getArg(version),
-    getArg(market),
-    getArg(obligationId),
+    getArg(version, mutability[0]),
+    getArg(market, mutability[1]),
+    getArg(obligationId, mutability[2]),
   ]);
   tx.moveCall(queryTarget, [...args, tx.txBlock.object.clock()]);
 
@@ -216,7 +237,7 @@ const queryObligationsDataBatched = async (
   const queryTarget = `${queryPackageId}::obligation_query::obligation_data`;
 
   const tx = new SuiTxBlock();
-  const getArg = async (objectId: string) => {
+  const getArg = async (objectId: string, mutable: boolean) => {
     const response = await fetchWithCache({
       queryKey: queryKeys.rpc.getObject({ objectId, node: grpc.url }),
       queryFn: () => grpc.getObject({ objectId }),
@@ -231,18 +252,19 @@ const queryObligationsDataBatched = async (
     }
     return getSharedObjectData(
       { grpc, fetchWithCache },
-      { tx, mutable: false, objectId: response.object }
+      { tx, mutable, objectId: response.object }
     );
   };
 
   // Shared args resolved ONCE; only the obligation arg differs per moveCall.
+  const mutability = await getParamMutability(ctx, queryTarget);
   const [versionArg, marketArg] = await Promise.all([
-    getArg(version),
-    getArg(market),
+    getArg(version, mutability[0]),
+    getArg(market, mutability[1]),
   ]);
   const clock = tx.txBlock.object.clock();
   const obligationArgs = await Promise.all(
-    obligationIds.map((objectId) => getArg(objectId))
+    obligationIds.map((objectId) => getArg(objectId, mutability[2]))
   );
   for (const obligationArg of obligationArgs) {
     tx.moveCall(queryTarget, [versionArg, marketArg, obligationArg, clock]);
