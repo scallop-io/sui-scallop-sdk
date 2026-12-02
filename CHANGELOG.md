@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.4.4](https://github.com/scallop-io/sui-scallop-sdk/compare/v5.4.3...v5.4.4) (2026-12-02)
+
+### Fixed
+
+- Obligation reads (`queryObligationData`, `queryObligationsData`) no longer fail with `CommandArgumentError … InvalidObjectByMutRef`. Shared-object mutability is now read from the on-chain signature of `obligation_data`, instead of every argument being set to immutable. The signature lookup is cached, and a failed lookup now fails the read ([f5414db](https://github.com/scallop-io/sui-scallop-sdk/commit/f5414dbdd199670215b75e3961a1477c184c3339))
+
 ## [5.4.3](https://github.com/scallop-io/sui-scallop-sdk/compare/v5.4.2...v5.4.3) (2026-10-18)
 
 ### Fixed
