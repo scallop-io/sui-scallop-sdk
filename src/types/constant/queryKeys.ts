@@ -28,6 +28,11 @@ export namespace QueryKeys {
       typeArgs?: any[];
       include?: SuiClientTypes.SimulateTransactionInclude;
     };
+    export type GetMoveFunction = BaseType & {
+      packageId?: string;
+      moduleName?: string;
+      name?: string;
+    };
     export type GetObject = BaseType & {
       objectId?: string;
       include?: SuiObjectDataOptions;

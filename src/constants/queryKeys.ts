@@ -20,6 +20,11 @@ export const queryKeys = {
       'getInspectTxn',
       props,
     ],
+    getMoveFunction: (props?: QueryKeys.RPC.GetMoveFunction) => [
+      'rpc',
+      'getMoveFunction',
+      props,
+    ],
     getObject: (props?: QueryKeys.RPC.GetObject) => ['rpc', 'getObject', props],
     getObjects: (props?: QueryKeys.RPC.GetObjects) => [
       'rpc',

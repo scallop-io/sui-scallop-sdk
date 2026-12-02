@@ -24,11 +24,25 @@ vi.mock('src/utils/object.js', async (importOriginal) => {
 });
 
 import { queryObligationsData } from 'src/repositories/obligation/helpers.js';
+import { getSharedObjectData } from 'src/utils/object.js';
 
 const OB_A = '0xOBA';
 const OB_B = '0xOBB';
 const VERSION = '0xVER';
 const MARKET = '0xMKT';
+
+// obligation_data(version: &Version, market: &mut Market, obligation: &mut
+// Obligation, clock: &Clock) — mutability must be derived from this signature.
+const MOVE_FUNCTION = {
+  function: {
+    parameters: [
+      { reference: 'immutable' },
+      { reference: 'mutable' },
+      { reference: 'mutable' },
+      { reference: 'immutable' },
+    ],
+  },
+};
 
 // Drives fetchWithCache by query-key type: object reads resolve a stub object;
 // the devInspect read defers to `simulate`, which inspects the query args (so a
@@ -44,6 +58,7 @@ const makeCtx = (simulate: (args: string[]) => unknown) => {
       const [, method, props] = queryKey;
       if (method === 'getObject')
         return { object: { objectId: props.objectId } };
+      if (method === 'getMoveFunction') return MOVE_FUNCTION;
       if (method === 'getInspectTxn') return simulate(props.args ?? []);
       throw new Error(`unexpected queryKey method: ${method}`);
     }
@@ -88,6 +103,28 @@ describe('queryObligationsData', () => {
     const { ctx, fetchWithCache } = makeCtx(() => okTx());
     expect(await queryObligationsData(ctx, [])).toEqual({});
     expect(fetchWithCache).not.toHaveBeenCalled();
+  });
+
+  it('passes shared-object mutability from the Move signature', async () => {
+    // intent: `&mut` params declared immutable abort on-chain with
+    // InvalidObjectByMutRef, so mutability must follow the function signature.
+    const { ctx } = makeCtx(() => okTx('A'));
+
+    await queryObligationsData(ctx, [OB_A]);
+
+    const mutableById = Object.fromEntries(
+      vi
+        .mocked(getSharedObjectData)
+        .mock.calls.map(([, opts]) => [
+          (opts.objectId as { objectId: string }).objectId,
+          opts.mutable,
+        ])
+    );
+    expect(mutableById).toEqual({
+      [VERSION]: false,
+      [MARKET]: true,
+      [OB_A]: true,
+    });
   });
 
   it('maps batched events positionally to obligation ids in ONE devInspect', async () => {
