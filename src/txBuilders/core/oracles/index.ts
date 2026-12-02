@@ -59,11 +59,7 @@ const confirmPriceUpdateRequest = (
   ctx.moveCall(
     txBlock,
     `${ctx.address.get('core.packages.xOracle.id')}::x_oracle::confirm_price_update_request`,
-    [
-      ctx.address.get('core.oracles.xOracle'),
-      request,
-      txBlock.txBlock.object.clock(),
-    ],
+    [ctx.address.get('core.oracles.xOracle'), request, txBlock.object.clock()],
     [coinType]
   );
 };

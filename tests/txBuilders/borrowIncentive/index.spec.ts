@@ -79,8 +79,7 @@ describe('borrow-incentive quick methods', () => {
   };
 
   const makeTxBlock = (commands: unknown[] = []) => ({
-    getData: () => ({ sender: SENDER }),
-    txBlock: { getData: () => ({ commands }) },
+    getData: () => ({ sender: SENDER, commands }),
     stakeObligation: vi.fn(),
     stakeObligationWithVesca: vi.fn(),
     unstakeObligation: vi.fn(),

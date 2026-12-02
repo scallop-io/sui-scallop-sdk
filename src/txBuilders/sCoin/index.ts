@@ -1,4 +1,5 @@
 import { Transaction, SuiTxBlock as SuiKitTxBlock } from '@scallop-io/sui-kit';
+import { getTxBlockMember, toSuiKitTxBlock } from 'src/txBuilders/utils.js';
 import { ScallopBuilder } from 'src/models/index.js';
 import type { ReadTransport } from 'src/models/scallopQuery/types.js';
 import {
@@ -20,12 +21,7 @@ export const newSCoinTxBlock = (
     | Transaction
     | BaseScallopTxBlock
 ) => {
-  const txBlock =
-    initTxBlock instanceof Transaction
-      ? new SuiKitTxBlock(initTxBlock)
-      : initTxBlock
-        ? initTxBlock
-        : new SuiKitTxBlock();
+  const txBlock = toSuiKitTxBlock(initTxBlock);
 
   // Build the narrow contexts once from `builder`, binding the closures.
   const moveCallContext: MoveCallContext = {
@@ -52,7 +48,7 @@ export const newSCoinTxBlock = (
       if (prop in normalMethod) {
         return Reflect.get(normalMethod, prop);
       }
-      return Reflect.get(target, prop);
+      return getTxBlockMember(target, prop);
     },
   }) as SuiTxBlockWithSCoinNormalMethods;
 
@@ -67,7 +63,7 @@ export const newSCoinTxBlock = (
         return Reflect.get(quickMethod, prop);
       }
 
-      return Reflect.get(target, prop);
+      return getTxBlockMember(target, prop);
     },
   }) as SCoinTxBlock;
 };

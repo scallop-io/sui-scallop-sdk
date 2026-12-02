@@ -114,8 +114,7 @@ describe('requireVeSca resolver', () => {
 
 describe('veSCA quick methods', () => {
   const makeTxBlock = (commands: unknown[] = []) => ({
-    getData: () => ({ sender: SENDER }),
-    txBlock: { getData: () => ({ commands }) },
+    getData: () => ({ sender: SENDER, commands }),
     redeemSca: vi.fn(() => 'sca'),
     splitVeSca: vi.fn(() => 'newKey'),
     extendLockPeriod: vi.fn(),

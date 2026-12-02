@@ -1,3 +1,4 @@
+import type { Transaction } from '@mysten/sui/transactions';
 import type { SuiObjectArg } from '@scallop-io/sui-kit';
 import type { ClientServiceContext, ClientTxResult } from './types.js';
 
@@ -27,7 +28,7 @@ export class ReferralService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async claimReferralRevenue<S extends boolean>(
@@ -48,7 +49,7 @@ export class ReferralService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async burnReferralTicket<S extends boolean>(
@@ -66,6 +67,6 @@ export class ReferralService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 }

@@ -12,7 +12,6 @@ import type ScallopClient from 'src/models/scallopClient/index.js';
 
 const createTxBlock = () => {
   const txBlock = {
-    txBlock: { kind: 'tx' },
     setSender: vi.fn(),
     transferObjects: vi.fn(),
     mergeCoins: vi.fn(),
@@ -85,7 +84,7 @@ describe('client services', () => {
 
     const result = await service.supply('sui', 1, false);
 
-    expect(result).toBe(txBlock.txBlock);
+    expect(result).toBe(txBlock);
     expect(txBlock.setSender).toHaveBeenCalledWith('0xsender');
     expect(txBlock.supplyQuick).toHaveBeenCalledWith(1, 'sui');
     expect(txBlock.transferObjects).toHaveBeenCalledWith(['sCoin'], '0xsender');

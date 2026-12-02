@@ -69,15 +69,11 @@ export class PythOracleRule extends BaseOracleRule {
     const pushUpdate = (priceUpdateData: Buffer[]) =>
       isSponsoredTx
         ? pythClient.updatePriceFeedsWithSponsoredBaseUpdateFee(
-            txBlock.txBlock,
+            txBlock,
             priceUpdateData,
             priceIds
           )
-        : pythClient.updatePriceFeeds(
-            txBlock.txBlock,
-            priceUpdateData,
-            priceIds
-          );
+        : pythClient.updatePriceFeeds(txBlock, priceUpdateData, priceIds);
 
     try {
       const response = await pythClient.getPriceFeedsUpdateData(priceIds);

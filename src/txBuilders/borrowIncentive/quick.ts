@@ -109,7 +109,7 @@ export const generateBorrowIncentiveQuickMethod: GenerateBorrowIncentiveQuickMet
           obligationKey
         );
 
-        const unstakeObligationBeforeStake = !!txBlock.txBlock
+        const unstakeObligationBeforeStake = !!txBlock
           .getData()
           .commands.find(
             (txn: TransactionCommand) =>
@@ -142,7 +142,7 @@ export const generateBorrowIncentiveQuickMethod: GenerateBorrowIncentiveQuickMet
           obligationKey
         );
 
-        const unstakeObligationBeforeStake = !!txBlock.txBlock
+        const unstakeObligationBeforeStake = !!txBlock
           .getData()
           .commands.find(
             (txn: TransactionCommand) =>

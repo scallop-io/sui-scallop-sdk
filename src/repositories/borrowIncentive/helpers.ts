@@ -11,7 +11,11 @@ import type {
   GetBindedObligationContext,
 } from './types.js';
 import { getSharedObjectData, parseObjectAs } from 'src/utils/object.js';
-import { getDynamicFieldValueBcsOrNull, logError } from '../utils.js';
+import {
+  getDynamicFieldValueBcsOrNull,
+  getParamMutability,
+  logError,
+} from '../utils.js';
 import { ScallopRpcError, ScallopParseError } from 'src/errors/index.js';
 import { bcs } from '@mysten/sui/bcs';
 import { queryKeys } from 'src/constants/queryKeys.js';
@@ -56,11 +60,12 @@ export const getBorrowIncentivePoolsFromOnChain = async (
       )
     );
   }
+  const [poolsMutable] = await getParamMutability(ctx, queryTarget);
   const incentivePoolsSharedObject = await getSharedObjectData(
     { grpc, fetchWithCache },
     {
       tx,
-      mutable: true,
+      mutable: poolsMutable,
       objectId: incentivePoolsObject.object,
     }
   );
@@ -76,7 +81,7 @@ export const getBorrowIncentivePoolsFromOnChain = async (
     }),
     queryFn: () =>
       grpc.client.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           events: true,
         },
@@ -234,9 +239,10 @@ export const getBorrowIncentiveAccountsFromOnChain = async (
     );
   };
 
+  const mutability = await getParamMutability(ctx, queryTarget);
   const [incentiveAccountVersion, obligationDataVersion] = await Promise.all([
-    getArg(borrowIncentive.incentiveAccounts, true),
-    getArg(obligationId, true),
+    getArg(borrowIncentive.incentiveAccounts, mutability[0]),
+    getArg(obligationId, mutability[1]),
   ]);
 
   const args = [incentiveAccountVersion, obligationDataVersion];
@@ -250,7 +256,7 @@ export const getBorrowIncentiveAccountsFromOnChain = async (
     }),
     queryFn: () =>
       grpc.client.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           events: true,
         },
@@ -391,12 +397,13 @@ const getBorrowIncentiveAccountsBatched = async (
   };
 
   // Shared incentiveAccounts arg resolved ONCE; obligation arg differs per call.
+  const mutability = await getParamMutability(ctx, queryTarget);
   const incentiveAccountArg = await getArg(
     borrowIncentive.incentiveAccounts,
-    true
+    mutability[0]
   );
   const obligationArgs = await Promise.all(
-    obligationIds.map((id) => getArg(id, true))
+    obligationIds.map((id) => getArg(id, mutability[1]))
   );
   for (const obligationArg of obligationArgs) {
     tx.moveCall(queryTarget, [incentiveAccountArg, obligationArg], []);
@@ -410,7 +417,7 @@ const getBorrowIncentiveAccountsBatched = async (
     }),
     queryFn: () =>
       grpc.client.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: { events: true },
       }),
   });

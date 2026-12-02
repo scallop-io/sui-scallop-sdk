@@ -297,7 +297,7 @@ export const generateQuickVeScaMethod: GenerateVeScaQuickMethod = ({
         ctx.address.get('vesca.subsTable')
       );
 
-      const unstakeObligationBeforeStake = !!txBlock.txBlock
+      const unstakeObligationBeforeStake = !!txBlock
         .getData()
         .commands.find(
           (txn: TransactionCommand) =>
@@ -328,7 +328,7 @@ export const generateQuickVeScaMethod: GenerateVeScaQuickMethod = ({
         isInSubsTable(ctx, sourceVeScaKey, table),
       ]);
 
-      const unstakeObligationBeforeStake = !!txBlock.txBlock
+      const unstakeObligationBeforeStake = !!txBlock
         .getData()
         .commands.find(
           (txn: TransactionCommand) =>

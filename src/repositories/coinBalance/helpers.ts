@@ -1,5 +1,6 @@
 import { CoinBalanceContext } from './types.js';
 import {
+  getParamMutability,
   logError,
   runWithDataSourceFallback,
   runByReadTransport,
@@ -392,11 +393,13 @@ export const querySCoinTotalSupplyFromOnChain = async (
       })
     );
   }
+  const [treasuryMutable] = await getParamMutability(ctx, queryTarget);
   const args = [
     await getSharedObjectData(
       { grpc, fetchWithCache },
       {
         tx,
+        mutable: treasuryMutable,
         objectId: treasuryObject.object,
       }
     ),
@@ -429,7 +432,7 @@ export const querySCoinTotalSupplyFromOnChain = async (
     queryFn: () =>
       grpc.client.simulateTransaction<{ commandResults: true }>({
         ...include,
-        transaction: tx.txBlock,
+        transaction: tx,
       }),
   });
 

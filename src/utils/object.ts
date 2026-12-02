@@ -193,7 +193,7 @@ const dynamicFieldNameZod = z.union([
   z.object({
     bytes: z.string(),
   }),
-  z.record(z.unknown()),
+  z.record(z.string(), z.unknown()),
 ]);
 
 const dynamicFieldIdZod = z.union([z.string(), z.object({ id: z.string() })]);

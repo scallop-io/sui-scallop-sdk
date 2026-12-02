@@ -1,3 +1,4 @@
+import type { Transaction } from '@mysten/sui/transactions';
 import type { ClientServiceContext, ClientTxResult } from './types.js';
 
 export class CollateralService {
@@ -41,7 +42,7 @@ export class CollateralService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async withdrawCollateral<S extends boolean>(
@@ -71,6 +72,6 @@ export class CollateralService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 }

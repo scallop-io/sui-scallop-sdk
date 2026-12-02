@@ -15,7 +15,11 @@ import {
   mapObligationEventToObligationData,
 } from './utils.js';
 import { getSharedObjectData, parseObjectAs } from 'src/utils/object.js';
-import { logError, type GrpcReadContext } from '../utils.js';
+import {
+  getParamMutability,
+  logError,
+  type GrpcReadContext,
+} from '../utils.js';
 import { ScallopRpcError } from 'src/errors/index.js';
 import { SuiTxBlock } from '@scallop-io/sui-kit';
 import type { SuiObjectData } from 'src/types/index.js';
@@ -71,26 +75,6 @@ const queryObligationKeys = async (
   return objects;
 };
 
-/**
- * Per-parameter mutability of a Move function, read from its on-chain
- * signature (`&mut T` => true). Shared-object args must be declared with the
- * mutability the function expects, or the call aborts with
- * `InvalidObjectByMutRef`.
- */
-const getParamMutability = async (
-  ctx: Pick<ObligationDataContext, 'grpc' | 'fetchWithCache'>,
-  queryTarget: string
-): Promise<boolean[]> => {
-  const { grpc, fetchWithCache } = ctx;
-  const [packageId, moduleName, name] = queryTarget.split('::');
-  const options = { packageId, moduleName, name };
-  const { function: fn } = await fetchWithCache({
-    queryKey: queryKeys.rpc.getMoveFunction({ ...options, node: grpc.url }),
-    queryFn: () => grpc.client.getMoveFunction(options),
-  });
-  return fn.parameters.map((param) => param.reference === 'mutable');
-};
-
 export const queryObligationData = async (
   ctx: ObligationDataContext,
   obligationId: string
@@ -143,7 +127,7 @@ export const queryObligationData = async (
     getArg(market, mutability[1]),
     getArg(obligationId, mutability[2]),
   ]);
-  tx.moveCall(queryTarget, [...args, tx.txBlock.object.clock()]);
+  tx.moveCall(queryTarget, [...args, tx.object.clock()]);
 
   const queryArgs = [version, market, obligationId];
   const queryResult = await fetchWithCache({
@@ -154,7 +138,7 @@ export const queryObligationData = async (
     }),
     queryFn: () =>
       grpc.client.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           events: true,
         },
@@ -262,7 +246,7 @@ const queryObligationsDataBatched = async (
     getArg(version, mutability[0]),
     getArg(market, mutability[1]),
   ]);
-  const clock = tx.txBlock.object.clock();
+  const clock = tx.object.clock();
   const obligationArgs = await Promise.all(
     obligationIds.map((objectId) => getArg(objectId, mutability[2]))
   );
@@ -278,7 +262,7 @@ const queryObligationsDataBatched = async (
     }),
     queryFn: () =>
       grpc.client.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: { events: true },
       }),
   });

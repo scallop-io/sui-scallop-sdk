@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## Unreleased
+
+### Changed
+
+- **Breaking:** peer dependencies are now `@mysten/sui >=3.0.1` and `@scallop-io/sui-kit >=3.0.1`
+- **Breaking:** `ScallopTxBlock.txBlock` is removed. In sui-kit v3 the tx block is itself a `Transaction`, so use it directly (`tx.splitCoins(...)`, `signAndSendTxn(tx)`)
+- `ScallopClient` methods called with `sign: false` now return the tx block itself, which is a `Transaction`
+
+### Fixed
+
+- Tx block methods no longer throw `Receiver must be an instance of class Transaction` when called through the builder's Proxy layers
+- Chained module builders reuse the given tx block instead of copying it, so all commands land in one transaction
+
 ## [5.4.4](https://github.com/scallop-io/sui-scallop-sdk/compare/v5.4.3...v5.4.4) (2026-12-02)
 
 ### Fixed

@@ -113,10 +113,9 @@ export class SuiKitTransactionExecutor implements TransactionExecutor {
     tx: Uint8Array | Transaction | SuiTxBlock,
     derivePathParams?: DerivePathParams
   ) {
-    // Unwrap a SuiTxBlock to its underlying mysten `Transaction`; pass bytes /
-    // Transaction through untouched.
-    const transaction =
-      tx instanceof Uint8Array ? tx : 'txBlock' in tx ? tx.txBlock : tx;
-    return this.signAndExecuteTransaction({ transaction, derivePathParams });
+    return this.signAndExecuteTransaction({
+      transaction: tx,
+      derivePathParams,
+    });
   }
 }

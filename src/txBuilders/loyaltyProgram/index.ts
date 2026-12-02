@@ -1,4 +1,5 @@
 import { Transaction } from '@mysten/sui/transactions';
+import { getTxBlockMember, toSuiKitTxBlock } from 'src/txBuilders/utils.js';
 import { SuiTxBlock as SuiKitTxBlock } from '@scallop-io/sui-kit';
 import { ScallopBuilder } from 'src/models/index.js';
 import type { ReadTransport } from 'src/models/scallopQuery/types.js';
@@ -25,12 +26,7 @@ export const newLoyaltyProgramTxBlock = (
   builder: ScallopBuilder<ReadTransport>,
   initTxBlock?: ScallopTxBlock | SuiKitTxBlock | Transaction
 ) => {
-  const txBlock =
-    initTxBlock instanceof Transaction
-      ? new SuiKitTxBlock(initTxBlock)
-      : initTxBlock
-        ? initTxBlock
-        : new SuiKitTxBlock();
+  const txBlock = toSuiKitTxBlock(initTxBlock);
 
   // Build the narrow contexts once from `builder`, binding the closures.
   const moveCallContext: MoveCallContext = {
@@ -59,7 +55,7 @@ export const newLoyaltyProgramTxBlock = (
       if (prop in normalMethod) {
         return Reflect.get(normalMethod, prop);
       }
-      return Reflect.get(target, prop);
+      return getTxBlockMember(target, prop);
     },
   }) as SuiTxBlockWithLoyaltyProgramNormalMethods;
 
@@ -73,7 +69,7 @@ export const newLoyaltyProgramTxBlock = (
       if (prop in quickMethod) {
         return Reflect.get(quickMethod, prop);
       }
-      return Reflect.get(target, prop);
+      return getTxBlockMember(target, prop);
     },
   }) as LoyaltyProgramTxBlock;
 };

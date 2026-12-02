@@ -1,4 +1,5 @@
 import { Transaction } from '@mysten/sui/transactions';
+import { getTxBlockMember, toSuiKitTxBlock } from 'src/txBuilders/utils.js';
 import { SuiTxBlock as SuiKitTxBlock } from '@scallop-io/sui-kit';
 import type { ReadTransport } from 'src/models/scallopQuery/types.js';
 import type { ScallopBuilder } from 'src/models/index.js';
@@ -91,12 +92,7 @@ export const newCoreTxBlock = (
     | Transaction
     | SuiTxBlockWithSpool
 ) => {
-  const txBlock =
-    initTxBlock instanceof Transaction
-      ? new SuiKitTxBlock(initTxBlock)
-      : initTxBlock
-        ? initTxBlock
-        : new SuiKitTxBlock();
+  const txBlock = toSuiKitTxBlock(initTxBlock);
 
   // Build the narrow contexts once from `builder`, binding the closures.
   const moveCallContext: MoveCallContext = {
@@ -220,7 +216,7 @@ export const newCoreTxBlock = (
       if (prop in normalMethod) {
         return Reflect.get(normalMethod, prop);
       }
-      return Reflect.get(target, prop);
+      return getTxBlockMember(target, prop);
     },
   }) as SuiTxBlockWithCoreNormalMethods;
 
@@ -234,7 +230,7 @@ export const newCoreTxBlock = (
       if (prop in quickMethod) {
         return Reflect.get(quickMethod, prop);
       }
-      return Reflect.get(target, prop);
+      return getTxBlockMember(target, prop);
     },
   }) as CoreTxBlock;
 };

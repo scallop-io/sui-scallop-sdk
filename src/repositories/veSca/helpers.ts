@@ -12,6 +12,7 @@ import { queryKeys } from 'src/constants/queryKeys.js';
 import { MAX_LOCK_DURATION } from 'src/constants/vesca.js';
 import { getSharedObjectData, parseObjectAs } from 'src/utils/object.js';
 import {
+  getParamMutability,
   logError,
   isObjectNotFoundError,
   type GrpcReadContext,
@@ -105,22 +106,27 @@ const queryTreasuryTotalVeSca = async (ctx: VeScaTreasuryContext) => {
     );
   };
 
+  const refreshQueryTarget = `${id}::treasury::refresh`;
+  const veScaAmountQueryTarget = `${id}::treasury::total_ve_sca_amount`;
+  const [refreshMut, amountMut] = await Promise.all([
+    getParamMutability(ctx, refreshQueryTarget),
+    getParamMutability(ctx, veScaAmountQueryTarget),
+  ]);
+  // Treasury is shared by both calls: mutable if either needs `&mut`.
   const [treasurySharedObject, configSharedObject] = await Promise.all([
-    getArg(treasury, true),
-    getArg(config, false),
+    getArg(treasury, refreshMut[1] || amountMut[0]),
+    getArg(config, refreshMut[0]),
   ]);
 
-  // Refreh query
-  const refreshQueryTarget = `${id}::treasury::refresh`;
+  // Refresh query
   const refreshArgs = [
     configSharedObject,
     treasurySharedObject,
-    tx.txBlock.object.clock(),
+    tx.object.clock(),
   ];
 
   // query total veSca amount
-  const veScaAmountQueryTarget = `${id}::treasury::total_ve_sca_amount`;
-  const veScaAmountArgs = [treasurySharedObject, tx.txBlock.object.clock()];
+  const veScaAmountArgs = [treasurySharedObject, tx.object.clock()];
 
   tx.moveCall(refreshQueryTarget, refreshArgs);
   tx.moveCall(veScaAmountQueryTarget, veScaAmountArgs);
@@ -133,7 +139,7 @@ const queryTreasuryTotalVeSca = async (ctx: VeScaTreasuryContext) => {
     }),
     queryFn: () =>
       grpc.client.simulateTransaction<{ commandResults: true }>({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           commandResults: true,
         },

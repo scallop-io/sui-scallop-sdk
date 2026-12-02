@@ -1,4 +1,5 @@
 import { Transaction, SuiTxBlock as SuiKitTxBlock } from '@scallop-io/sui-kit';
+import { getTxBlockMember, toSuiKitTxBlock } from 'src/txBuilders/utils.js';
 import { ScallopBuilder } from 'src/models/index.js';
 import type { ReadTransport } from 'src/models/scallopQuery/types.js';
 import { generateNormalVeScaMethod } from './moveCalls.js';
@@ -21,12 +22,7 @@ export const newVeScaTxBlock = (
   builder: ScallopBuilder<ReadTransport>,
   initTxBlock?: ScallopTxBlock | SuiKitTxBlock | Transaction
 ) => {
-  const txBlock =
-    initTxBlock instanceof Transaction
-      ? new SuiKitTxBlock(initTxBlock)
-      : initTxBlock
-        ? initTxBlock
-        : new SuiKitTxBlock();
+  const txBlock = toSuiKitTxBlock(initTxBlock);
 
   // Build the narrow contexts once from `builder`, binding the closures.
   const moveCallContext: MoveCallContext = {
@@ -56,7 +52,7 @@ export const newVeScaTxBlock = (
       if (prop in normalMethod) {
         return Reflect.get(normalMethod, prop);
       }
-      return Reflect.get(target, prop);
+      return getTxBlockMember(target, prop);
     },
   }) as SuiTxBlockWithVeScaNormalMethods;
 
@@ -70,7 +66,7 @@ export const newVeScaTxBlock = (
       if (prop in quickMethod) {
         return Reflect.get(quickMethod, prop);
       }
-      return Reflect.get(target, prop);
+      return getTxBlockMember(target, prop);
     },
   }) as VeScaTxBlock;
 };
