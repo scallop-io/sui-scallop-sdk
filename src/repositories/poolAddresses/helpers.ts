@@ -58,7 +58,7 @@ export const getPoolAddressesFromApi = async (
 type DynamicValueObject = { objectId: string; json: unknown };
 
 const parseDynamicFieldCoinTypeKey = (
-  field: SuiClientTypes.DynamicFieldEntry
+  field: Pick<SuiClientTypes.DynamicFieldEntry, 'name'>
 ): string | undefined => {
   try {
     if (field.name.type.includes('::type_name::TypeName')) {

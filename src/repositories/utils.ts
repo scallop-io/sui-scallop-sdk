@@ -36,6 +36,26 @@ export const logError = <E extends Error>(
 };
 
 /**
+ * Per-parameter mutability of a Move function, read from its on-chain
+ * signature (`&mut T` => true). Shared-object args must be declared with the
+ * mutability the function expects, or the call aborts with
+ * `InvalidObjectByMutRef`.
+ */
+export const getParamMutability = async (
+  ctx: GrpcReadContext,
+  queryTarget: string
+): Promise<boolean[]> => {
+  const { grpc, fetchWithCache } = ctx;
+  const [packageId, moduleName, name] = queryTarget.split('::');
+  const options = { packageId, moduleName, name };
+  const { function: fn } = await fetchWithCache({
+    queryKey: queryKeys.rpc.getMoveFunction({ ...options, node: grpc.url }),
+    queryFn: () => grpc.client.getMoveFunction(options),
+  });
+  return fn.parameters.map((param) => param.reference === 'mutable');
+};
+
+/**
  * Runs `api()` and `onchain()` according to `source`:
  * - `'api'`: runs `api()` only.
  * - `'api-first'` (default): tries `api()`, falls back to `onchain()` if `api()`
@@ -120,16 +140,15 @@ export const getDynamicFieldWithCache = async (
 };
 
 /** One dynamic-field entry with its value resolved inline (`value.bcs`). */
-export type DynamicFieldWithValue = SuiClientTypes.DynamicFieldEntry & {
-  value: SuiClientTypes.DynamicFieldValue;
-};
+export type DynamicFieldWithValue = SuiClientTypes.DynamicFieldEntry<{
+  value: true;
+}>;
 
 /** One page of {@link DynamicFieldWithValue} entries from `listDynamicFields`. */
-export type DynamicFieldsWithValuePage = {
-  dynamicFields: DynamicFieldWithValue[];
-  hasNextPage: boolean;
-  cursor: string | null;
-};
+export type DynamicFieldsWithValuePage =
+  SuiClientTypes.ListDynamicFieldsResponse<{
+    value: true;
+  }>;
 
 /**
  * List ALL dynamic fields of `parentId` with their values inline, paging the
