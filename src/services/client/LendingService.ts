@@ -1,5 +1,8 @@
 import type { SuiObjectArg } from '@scallop-io/sui-kit';
-import type { TransactionObjectArgument } from '@mysten/sui/transactions';
+import type {
+  Transaction,
+  TransactionObjectArgument,
+} from '@mysten/sui/transactions';
 import type { ScallopTxBlock } from 'src/types/index.js';
 import type { ClientServiceContext, ClientTxResult } from './types.js';
 
@@ -24,7 +27,7 @@ export class LendingService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async withdraw<S extends boolean>(
@@ -45,7 +48,7 @@ export class LendingService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async flashLoan<S extends boolean>(
@@ -70,6 +73,6 @@ export class LendingService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 }

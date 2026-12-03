@@ -1,4 +1,5 @@
 import { Transaction } from '@mysten/sui/transactions';
+import { getTxBlockMember } from 'src/txBuilders/utils.js';
 import { SuiTxBlock as SuiKitTxBlock } from '@scallop-io/sui-kit';
 import { newCoreTxBlock } from './core/index.js';
 import { newSpoolTxBlock } from './spool/index.js';
@@ -63,7 +64,7 @@ export const newScallopTxBlock = (
       } else if (prop in obligationNamingTxBlock) {
         return Reflect.get(obligationNamingTxBlock, prop);
       }
-      return Reflect.get(target, prop);
+      return getTxBlockMember(target, prop);
     },
   }) as ScallopTxBlock;
 
@@ -76,7 +77,7 @@ export const newScallopTxBlock = (
       if (typeof prop === 'string' && moduleKeySet.has(prop)) {
         return modules[prop as keyof ScallopTxBlockModules];
       }
-      return Reflect.get(target, prop);
+      return getTxBlockMember(target, prop);
     },
     has: (target, prop) => {
       if (typeof prop === 'string' && moduleKeySet.has(prop)) {

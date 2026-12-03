@@ -19,9 +19,9 @@ const makeCtx = () => {
   return { ctx, moveCall };
 };
 
-// setPrice frames the trailing clock via `txBlock.txBlock.object.clock()`.
+// setPrice frames the trailing clock via `txBlock.object.clock()`.
 const txBlock = {
-  txBlock: { object: { clock: () => 'CLOCK' } },
+  object: { clock: () => 'CLOCK' },
 } as never;
 
 const call = (rule: { setPrice: (p: never) => void }) =>

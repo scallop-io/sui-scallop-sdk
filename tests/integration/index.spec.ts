@@ -295,7 +295,7 @@ describe.skip('Test Scallop Client (disabled)', () => {
 //       await txBlock.stakeQuick(marketCoin, stakeMarketCoinName, stakeAccount);
 //       txBlock.transferObjects([stakeAccount], sender);
 //     }
-//     const transactionBlock = txBlock.txBlock;
+//     const transactionBlock = txBlock;
 //     const supplyAndStakeResult =
 //       await builder.scallopSuiKit.suiKit.inspectTxn(transactionBlock);
 //     expect(
@@ -376,7 +376,7 @@ describe.skip('Test Scallop Client (disabled)', () => {
 //         }
 
 //         txBlock.transferObjects(txObjects, sender);
-//         transactionBlock = txBlock.txBlock;
+//         transactionBlock = txBlock;
 //       } else {
 //         transactionBlock = await client.withdraw(
 //           coinName,

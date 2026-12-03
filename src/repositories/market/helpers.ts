@@ -20,7 +20,7 @@ import type {
   RequiredMarketObjects,
   TotalValueLocked,
 } from './types.js';
-import { logError } from '../utils.js';
+import { getParamMutability, logError } from '../utils.js';
 import { ScallopRpcError, ScallopParseError } from 'src/errors/index.js';
 import { encodeDynamicFieldNameForV2 } from 'src/utils/dynamicField.js';
 import { partitionArray } from 'src/utils/array.js';
@@ -98,11 +98,12 @@ export const getMarketsFromOnChain = async (
 
   const tx = new SuiTxBlock();
   const queryTarget = `${packageId}::market_query::market_data`;
+  const [marketMutable] = await getParamMutability(ctx, queryTarget);
   const marketSharedObject = await getSharedObjectData(
     { grpc, fetchWithCache },
     {
       tx,
-      mutable: true,
+      mutable: marketMutable,
       objectId: marketId,
     }
   );
@@ -121,7 +122,7 @@ export const getMarketsFromOnChain = async (
     }),
     queryFn: () =>
       grpc.client.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           // effects: true,
           events: true,

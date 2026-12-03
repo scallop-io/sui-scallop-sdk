@@ -1,4 +1,4 @@
-import type { TransactionResult } from '@mysten/sui/transactions';
+import type { Transaction, TransactionResult } from '@mysten/sui/transactions';
 import type { ClientServiceContext, ClientTxResult } from './types.js';
 import { ScallopTransactionBuildError } from 'src/errors/index.js';
 
@@ -24,7 +24,7 @@ export class BorrowService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async borrow<S extends boolean>(
@@ -62,7 +62,7 @@ export class BorrowService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async repay<S extends boolean>(
@@ -93,7 +93,7 @@ export class BorrowService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async supplyAndStake<S extends boolean>(
@@ -131,7 +131,7 @@ export class BorrowService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async stakeObligation<S extends boolean>(
@@ -149,7 +149,7 @@ export class BorrowService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async unstakeObligation<S extends boolean>(
@@ -167,7 +167,7 @@ export class BorrowService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async claimBorrowIncentive<S extends boolean>(
@@ -224,6 +224,6 @@ export class BorrowService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 }

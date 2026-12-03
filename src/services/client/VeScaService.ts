@@ -42,7 +42,7 @@ export class VeScaService {
     if (sign) {
       return (await this.ctx.executor.signAndSendTxn(txBlock)) as SignedOrTx<S>;
     }
-    return txBlock.txBlock as SignedOrTx<S>;
+    return txBlock as Transaction as SignedOrTx<S>;
   }
 
   async extendLockPeriod<S extends boolean>(
@@ -60,7 +60,7 @@ export class VeScaService {
     if (sign) {
       return (await this.ctx.executor.signAndSendTxn(txBlock)) as SignedOrTx<S>;
     }
-    return txBlock.txBlock as SignedOrTx<S>;
+    return txBlock as Transaction as SignedOrTx<S>;
   }
 
   async extendLockAmount<S extends boolean>(
@@ -78,7 +78,7 @@ export class VeScaService {
     if (sign) {
       return (await this.ctx.executor.signAndSendTxn(txBlock)) as SignedOrTx<S>;
     }
-    return txBlock.txBlock as SignedOrTx<S>;
+    return txBlock as Transaction as SignedOrTx<S>;
   }
 
   async claimAllUnlockedSca<S extends boolean>(
@@ -135,7 +135,7 @@ export class VeScaService {
       )) as VeScaClaimResult<S>;
     }
     return {
-      tx: tx.txBlock,
+      tx: tx as Transaction,
       scaCoin: scaCoins[0],
     } as VeScaClaimResult<S>;
   }

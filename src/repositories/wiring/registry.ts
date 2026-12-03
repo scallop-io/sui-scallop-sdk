@@ -1,6 +1,6 @@
 import { ClientWithCoreApi } from '@mysten/sui/client';
 import { SuiGraphQLClient } from '@mysten/sui/graphql';
-import { getJsonRpcFullnodeUrl } from '@mysten/sui/jsonRpc';
+import { getFullnodeUrl } from '@scallop-io/sui-kit';
 import { QueryClient } from '@tanstack/query-core';
 import { DEFAULT_CACHE_OPTIONS } from 'src/constants/cache.js';
 import { noopLogger } from 'src/logger/index.js';
@@ -123,7 +123,7 @@ export const createRepositories = (deps: RepositoryDeps): Repositories => {
     core,
     readTransport === 'graphql'
       ? (graphqlUrl ?? MAINNET_GRAPHQL_URL)
-      : (fullnodeUrl ?? getJsonRpcFullnodeUrl('mainnet')),
+      : (fullnodeUrl ?? getFullnodeUrl('mainnet')),
     {
       tokensPerSecond,
       objectBatchWindowMs,

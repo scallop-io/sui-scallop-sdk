@@ -151,7 +151,7 @@ describe('Test Scallop Core Builder', () => {
     tx.openObligationEntry();
     const openObligationResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -172,7 +172,7 @@ describe('Test Scallop Core Builder', () => {
     await tx.depositCollateralQuick(10 ** 7, COLLATERAL_COIN_NAME);
     const depositCollateralQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -197,7 +197,7 @@ describe('Test Scallop Core Builder', () => {
     tx.transferObjects([coin], sender);
     const takeCollateralQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -219,7 +219,7 @@ describe('Test Scallop Core Builder', () => {
     tx.transferObjects([marketCoin], sender);
     const depositQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -239,7 +239,7 @@ describe('Test Scallop Core Builder', () => {
     tx.transferObjects([sCoin], sender);
     const supplyQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -260,7 +260,7 @@ describe('Test Scallop Core Builder', () => {
     tx.transferObjects([coin], sender);
     const withdrawQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -282,7 +282,7 @@ describe('Test Scallop Core Builder', () => {
     tx.transferObjects([borrowedCoin], sender);
     const borrowQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -302,7 +302,7 @@ describe('Test Scallop Core Builder', () => {
     await tx.repayQuick(4 * 10 ** 7, BORROW_COIN_NAME);
     const repayQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -337,7 +337,7 @@ describe('Test Scallop Core Builder', () => {
     tx.repayFlashLoan(coin, loan, SUPPLY_COIN_NAME);
     const borrowFlashLoanResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -354,19 +354,19 @@ describe('Test Scallop Core Builder', () => {
   it('"ScallopTxBlock" should be an instance of "Transaction"', async () => {
     const tx = scallopBuilder.createTxBlock();
     tx.setSender(sender);
-    expect(tx.txBlock).toBeInstanceOf(Transaction);
+    expect(tx).toBeInstanceOf(Transaction);
     /**
      * For example, you can do the following:
      * 1. split SUI from gas.
      * 2. depoit SUI to Scallop.
      * 3. transfer SUI Market Coin to sender.
      */
-    const suiTxBlock = tx.txBlock;
+    const suiTxBlock = tx;
     const [coin] = suiTxBlock.splitCoins(suiTxBlock.gas, [10 ** 6]);
     const marketCoin = tx.supply(coin, SUPPLY_COIN_NAME);
     suiTxBlock.transferObjects([marketCoin], suiTxBlock.pure.address(sender));
     const txBlockResult = await scallopBuilder.coreClient.simulateTransaction({
-      transaction: tx.txBlock,
+      transaction: tx,
       include: {
         effects: true,
       },
@@ -386,7 +386,7 @@ describe('Test Scallop Core Builder', () => {
     await tx.updateAssetPricesQuick([SUPPLY_COIN_NAME]);
     const updateAssetPricesResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         checksEnabled: false,
         include: {
           effects: true,
@@ -438,7 +438,7 @@ describe('Test Scallop Core Builder', () => {
 
     const liquidateResult = await scallopBuilder.coreClient.simulateTransaction(
       {
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -485,7 +485,7 @@ describe('Test Scallop Core Builder', () => {
 
       const liquidateQuickResult =
         await scallopBuilder.coreClient.simulateTransaction({
-          transaction: tx.txBlock,
+          transaction: tx,
           include: {
             effects: true,
           },
@@ -517,7 +517,7 @@ describe('Test Scallop Spool Builder', () => {
     tx.transferObjects([stakeAccount], sender);
     const createStakeAccountResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -538,7 +538,7 @@ describe('Test Scallop Spool Builder', () => {
     await tx.stakeQuick(10 ** 6, 'ssui');
     const stakeQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -560,7 +560,7 @@ describe('Test Scallop Spool Builder', () => {
     tx.transferObjects([marketCoin!], sender);
     const unstakeQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -581,7 +581,7 @@ describe('Test Scallop Spool Builder', () => {
     tx.transferObjects(rewardCoins, sender);
     const claimQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -603,7 +603,7 @@ describe('Test Scallop Borrow Incentive Builder', () => {
     await tx.stakeObligationQuick();
     const stakeObligationQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -627,7 +627,7 @@ describe('Test Scallop Borrow Incentive Builder', () => {
     await tx.unstakeObligationQuick();
     const unstakeObligationQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -652,7 +652,7 @@ describe('Test Scallop Borrow Incentive Builder', () => {
     tx.transferObjects([rewardCoin], sender);
     const claimBorrowIncentiveQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -679,7 +679,7 @@ describe('Test Scallop Borrow Incentive Builder', () => {
       await tx.stakeObligationWithVeScaQuick(id, keyId);
       const stakeObligationWithVeScaQuickResult =
         await scallopBuilder.coreClient.simulateTransaction({
-          transaction: tx.txBlock,
+          transaction: tx,
           include: {
             effects: true,
           },
@@ -710,7 +710,7 @@ describe('Test Scallop Borrow Incentive Builder', () => {
       );
       const stakeObligationWithVeScaQuickResult =
         await scallopBuilder.coreClient.simulateTransaction({
-          transaction: tx.txBlock,
+          transaction: tx,
           include: {
             effects: true,
           },
@@ -734,7 +734,7 @@ describe('Test Scallop Borrow Incentive Builder', () => {
           await tx.stakeObligationWithVeScaQuick(id, keyId, veScas[0].keyId);
           const stakeObligationWithVeScaQuickResult =
             await scallopBuilder.coreClient.simulateTransaction({
-              transaction: tx.txBlock,
+              transaction: tx,
               include: {
                 effects: true,
               },
@@ -758,7 +758,7 @@ describe('Test Scallop Borrow Incentive Builder', () => {
           await tx.stakeObligationWithVeScaQuick(id, keyId, OTHER_VESCA_KEY);
           const stakeObligationWithVeScaQuickResult =
             await scallopBuilder.coreClient.simulateTransaction({
-              transaction: tx.txBlock,
+              transaction: tx,
               include: {
                 effects: true,
               },
@@ -781,7 +781,7 @@ describe('Test Scallop Borrow Incentive Builder', () => {
           tx.deactivateBoost(id, veScas[0].keyId);
           const stakeObligationWithVeScaQuickResult =
             await scallopBuilder.coreClient.simulateTransaction({
-              transaction: tx.txBlock,
+              transaction: tx,
               include: {
                 effects: true,
               },
@@ -807,7 +807,7 @@ describe('Test Scallop Borrow Incentive Builder', () => {
             await tx.stakeObligationWithVeScaQuick(id, keyId, veScas[1].keyId);
             const stakeObligationWithVeScaQuickResult =
               await scallopBuilder.coreClient.simulateTransaction({
-                transaction: tx.txBlock,
+                transaction: tx,
                 include: {
                   effects: true,
                 },
@@ -841,7 +841,7 @@ describe('Test Scallop VeSca Builder', () => {
       await tx.lockScaQuick({ amountOrCoin: 10 * 10 ** 9, lockPeriodInDays });
       const lockScaQuickResult =
         await scallopBuilder.coreClient.simulateTransaction({
-          transaction: tx.txBlock,
+          transaction: tx,
           include: {
             effects: true,
           },
@@ -907,7 +907,7 @@ describe('Test Scallop VeSca Builder', () => {
       });
       const lockScaQuickResult =
         await scallopBuilder.coreClient.simulateTransaction({
-          transaction: tx.txBlock,
+          transaction: tx,
           include: {
             effects: true,
           },
@@ -933,7 +933,7 @@ describe('Test Scallop VeSca Builder', () => {
       });
       const lockScaQuickResult =
         await scallopBuilder.coreClient.simulateTransaction({
-          transaction: tx.txBlock,
+          transaction: tx,
           include: {
             effects: true,
           },
@@ -1014,7 +1014,7 @@ describe('Test Scallop VeSca Builder', () => {
     });
     const lockScaQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1036,7 +1036,7 @@ describe('Test Scallop VeSca Builder', () => {
     await tx.lockScaQuick({ lockPeriodInDays, autoCheck: false });
     const lockScaQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1070,7 +1070,7 @@ describe('Test Scallop VeSca Builder', () => {
 
     const extendLockPeriodQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1096,7 +1096,7 @@ describe('Test Scallop VeSca Builder', () => {
     await tx.extendLockAmountQuick({ scaAmount: lockAmount, autoCheck: false });
     const extendLockAmountQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1202,7 +1202,7 @@ describe('Test Scallop VeSca Builder', () => {
     });
     const renewExpiredVeScaQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         checksEnabled: false,
         include: {
           effects: true,
@@ -1234,7 +1234,7 @@ describe('Test Scallop VeSca Builder', () => {
 
     const renewExpiredVeScaQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         checksEnabled: false,
         include: {
           effects: true,
@@ -1259,7 +1259,7 @@ describe('Test Scallop VeSca Builder', () => {
     await tx.redeemScaQuick({ veScaKey: expiredVeScaKey });
     const redeemScaQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         checksEnabled: false,
         include: {
           effects: true,
@@ -1281,7 +1281,7 @@ describe('Test Scallop VeSca Builder', () => {
     await tx.redeemScaQuick({ veScaKey: expiredVeScaKey });
     const redeemScaQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         checksEnabled: false,
         include: {
           effects: true,
@@ -1310,7 +1310,7 @@ describe('Test Scallop VeSca Builder', () => {
 
     const mergeVeScaResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1331,7 +1331,7 @@ describe('Test Scallop VeSca Builder', () => {
     tx.transferObjects([splitVeScaKey, veScaKey], sender);
     const splitVeScaResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1355,7 +1355,7 @@ describe('Test Scallop Referral Builder', () => {
 
     const bindReferralResult =
       await randomBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         checksEnabled: false,
         include: {
           effects: true,
@@ -1376,7 +1376,7 @@ describe('Test Scallop Referral Builder', () => {
 
     const bindReferralResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         checksEnabled: false,
         include: {
           effects: true,
@@ -1401,7 +1401,7 @@ describe('Test Scallop Referral Builder', () => {
 
     const claimReferralTicketResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1427,7 +1427,7 @@ describe('Test Scallop Loyalty Program Builder', () => {
     await tx.claimLoyaltyRevenueQuick();
     const claimRevenueQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1454,7 +1454,7 @@ describe('Test sCoin Builder', () => {
 
     const mintSCoinResult = await scallopBuilder.coreClient.simulateTransaction(
       {
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1481,7 +1481,7 @@ describe('Test sCoin Builder', () => {
 
     const burnSCoinResult = await scallopBuilder.coreClient.simulateTransaction(
       {
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1507,7 +1507,7 @@ describe('Test sCoin Builder', () => {
 
     const mintSCoinQuickResult =
       await scallopBuilder.coreClient.simulateTransaction({
-        transaction: tx.txBlock,
+        transaction: tx,
         include: {
           effects: true,
         },
@@ -1534,7 +1534,7 @@ describe('Test sCoin Builder', () => {
 
       const burnSCoinQuickResult =
         await scallopBuilder.coreClient.simulateTransaction({
-          transaction: tx.txBlock,
+          transaction: tx,
           include: {
             effects: true,
           },
@@ -1566,7 +1566,7 @@ describe('Test XOracle V2', () => {
 
     // v2: Use suiKit.inspectTxn which calls client.core.simulateTransaction
     const resp = await scallopBuilder.coreClient.simulateTransaction({
-      transaction: txb.txBlock,
+      transaction: txb,
       checksEnabled: false,
       include: {
         effects: true,

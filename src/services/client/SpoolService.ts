@@ -1,3 +1,4 @@
+import type { Transaction } from '@mysten/sui/transactions';
 import type { SuiObjectArg } from '@scallop-io/sui-kit';
 import { requireSender } from 'src/utils/builder.js';
 import type { ClientServiceContext, ClientTxResult } from './types.js';
@@ -30,7 +31,7 @@ export class SpoolService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async stake<S extends boolean>(
@@ -60,7 +61,7 @@ export class SpoolService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async unstake<S extends boolean>(
@@ -98,7 +99,7 @@ export class SpoolService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async unstakeAndWithdraw<S extends boolean>(
@@ -141,7 +142,7 @@ export class SpoolService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 
   async claim<S extends boolean>(
@@ -165,6 +166,6 @@ export class SpoolService {
         txBlock
       )) as ClientTxResult<S>;
     }
-    return txBlock.txBlock as ClientTxResult<S>;
+    return txBlock as Transaction as ClientTxResult<S>;
   }
 }

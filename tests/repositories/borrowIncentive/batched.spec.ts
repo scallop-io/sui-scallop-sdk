@@ -40,6 +40,15 @@ vi.mock('src/repositories/borrowIncentive/utils.js', async (importOriginal) => {
 });
 
 import { getBorrowIncentiveAccountsBatchFromOnChain } from 'src/repositories/borrowIncentive/helpers.js';
+import { getSharedObjectData } from 'src/utils/object.js';
+
+// incentive_account_data(incentive_accounts: &mut, obligation: &) — mutability
+// must be derived from this signature.
+const MOVE_FUNCTION = {
+  function: {
+    parameters: [{ reference: 'mutable' }, { reference: 'immutable' }],
+  },
+};
 
 const OB_A = '0xOBA';
 const OB_B = '0xOBB';
@@ -53,6 +62,7 @@ const makeCtx = (simulate: (args: string[]) => unknown) => {
       queryKey: [string, string, { args?: string[]; objectId?: string }];
     }) => {
       const [, method, props] = queryKey;
+      if (method === 'getMoveFunction') return MOVE_FUNCTION;
       if (method === 'getObject')
         return { object: { objectId: props.objectId } };
       if (method === 'getInspectTxn') return simulate(props.args ?? []);
@@ -121,6 +131,30 @@ describe('getBorrowIncentiveAccountsBatchFromOnChain', () => {
     expect(Object.keys(result[OB_A])).toEqual(['coin-A']);
     expect(Object.keys(result[OB_B])).toEqual(['coin-B']);
     expect(inspectCalls(fetchWithCache)).toHaveLength(1);
+  });
+
+  it('passes shared-object mutability from the Move signature', async () => {
+    // intent: `&mut` params declared immutable abort on-chain with
+    // InvalidObjectByMutRef, so mutability must follow the function signature.
+    const { ctx } = makeCtx(() => okTx('A', 'B'));
+
+    await getBorrowIncentiveAccountsBatchFromOnChain(ctx, {
+      obligationIds: [OB_A, OB_B],
+    });
+
+    const mutableById = Object.fromEntries(
+      vi
+        .mocked(getSharedObjectData)
+        .mock.calls.map(([, opts]) => [
+          (opts.objectId as { objectId: string }).objectId,
+          opts.mutable,
+        ])
+    );
+    expect(mutableById).toEqual({
+      [INCENTIVE]: true,
+      [OB_A]: false,
+      [OB_B]: false,
+    });
   });
 
   it('falls back to per-obligation queries on an event-count mismatch', async () => {

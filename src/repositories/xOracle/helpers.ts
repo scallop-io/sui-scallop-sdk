@@ -249,7 +249,7 @@ export const getOnDemandAggObjectIdsFromOnChain = async (
 };
 
 const parseRegistryCoinTypeKey = (
-  field: SuiClientTypes.DynamicFieldEntry
+  field: Pick<SuiClientTypes.DynamicFieldEntry, 'name'>
 ): string | undefined => {
   try {
     return bcs.struct('TypeName', { name: bcs.string() }).parse(field.name.bcs)

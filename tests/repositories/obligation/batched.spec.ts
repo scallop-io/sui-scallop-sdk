@@ -9,7 +9,7 @@ vi.mock('@scallop-io/sui-kit', async (importOriginal) => {
   return {
     ...actual,
     SuiTxBlock: class {
-      txBlock = { object: { clock: () => ({ kind: 'clock' }) } };
+      object = { clock: () => ({ kind: 'clock' }) };
       moveCall = vi.fn();
     },
   };

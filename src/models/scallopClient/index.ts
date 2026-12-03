@@ -1,4 +1,7 @@
-import type { TransactionObjectArgument } from '@mysten/sui/transactions';
+import type {
+  Transaction,
+  TransactionObjectArgument,
+} from '@mysten/sui/transactions';
 import type {
   NetworkType,
   SuiObjectArg,
@@ -760,7 +763,7 @@ class ScallopClient<
         txBlock
       )) as ScallopClientFnReturnType<S>;
     } else {
-      return txBlock.txBlock as ScallopClientFnReturnType<S>;
+      return txBlock as Transaction as ScallopClientFnReturnType<S>;
     }
   }
 
@@ -832,7 +835,7 @@ class ScallopClient<
         txBlock
       )) as ScallopClientFnReturnType<S>;
     } else {
-      return txBlock.txBlock as ScallopClientFnReturnType<S>;
+      return txBlock as Transaction as ScallopClientFnReturnType<S>;
     }
   }
 }

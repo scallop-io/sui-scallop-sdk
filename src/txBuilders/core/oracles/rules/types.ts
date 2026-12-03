@@ -100,7 +100,7 @@ export abstract class BaseOracleRule implements OracleRule {
     this.ctx.moveCall(
       txBlock,
       this.target(ruleType),
-      [request, ...this.priceArgs(params), txBlock.txBlock.object.clock()],
+      [request, ...this.priceArgs(params), txBlock.object.clock()],
       [coinType]
     );
   }
