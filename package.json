@@ -103,7 +103,7 @@
   },
   "peerDependencies": {
     "@mysten/sui": ">=3.0.1",
-    "@scallop-io/sui-kit": ">=3.0.1",
+    "@scallop-io/sui-kit": ">=4.0.0",
     "@tanstack/query-core": ">=5.95.2"
   },
   "devDependencies": {
